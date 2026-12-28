@@ -1,0 +1,17 @@
+Id	Description	Qty	Unit	Designators
+1	Connector, BTF-60-12, From power sheet	1		Power Supply V+2
+2	Connector, ESP32 DevKit V1, From power sheet, 4 pins	1		ESP32 Control
+3	Connector, FCOB CCT #1, 2.5 m, 12V, 3 pins	1		LED Strip 1
+4	Connector, FCOB CCT #2, 2.5 m, 12V, 3 pins	1		LED Strip 2
+5	Connector, HW-517 #1 (XY-MOS), Warm White channel, 6 pins	1		Warm MOSFET
+6	Connector, HW-517 #2 (XY-MOS), Cool White channel, 6 pins	1		Cool MOSFET
+7	Connector, WAGO 221-413, 3-pin (-CW split), 3 pins, BU	1		WAGO Cool Split
+8	Connector, WAGO 221-413, 3-pin (-WW split), 3 pins, YE	1		WAGO Warm Split
+9	Connector, WAGO 221-415, From power sheet (slots 3-4), BK	1		WAGO GND Bus
+10	Connector, WAGO 221-415, From power sheet (slots 3-5), OG	1		WAGO 12V Bus
+11	Wire, 0.5 mm², BK	0	m	Cool MOSFET Inputs, Warm MOSFET Inputs
+12	Wire, 0.5 mm², BU	0	m	Cool MOSFET Inputs, LED Strip 1 Cable, LED Strip 2 Cable
+13	Wire, 0.5 mm², RD	0	m	Cool MOSFET Inputs, LED Strip 1 Cable, LED Strip 2 Cable, Warm MOSFET Inputs
+14	Wire, 0.5 mm², YE	0	m	LED Strip 1 Cable, LED Strip 2 Cable, Warm MOSFET Inputs
+15	Wire, 0.75 mm², BU	0	m	MOSFET Channel Outputs
+16	Wire, 0.75 mm², YE	0	m	MOSFET Channel Outputs

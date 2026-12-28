@@ -1,0 +1,149 @@
+metadata:
+  title: light_dimmer - Sheet 1 (Power Distribution)
+  notes: Phase 1 wiring (wall switch cuts 230V AC to BTF-60-12). WAGO GND Bus slot 5 spare.
+
+options:
+  bgcolor: WH
+  fontname: Arial
+
+tweak:
+  override:
+    graph:
+      ranksep: "0.95"
+      nodesep: "0.45"
+      pad: "0.3"
+
+connectors:
+  Power Supply 12V:
+    type: BTF-60-12
+    subtype: 12V DC / 5A (60W)
+    pinlabels: [L, N, PE, "V+1", "V+2", "V-1", "V-2 NC"]
+    image:
+      src: ../assets/btf_60_12.png
+      width: 155
+
+  WAGO 12V Bus:
+    type: WAGO 221-415
+    subtype: 5-pin (+12V)
+    pincount: 5
+    color: OG
+    image:
+      src: ../assets/wago_5pin.png
+      width: 115
+
+  WAGO GND Bus:
+    type: WAGO 221-415
+    subtype: 5-pin (GND)
+    pincount: 5
+    color: BK
+    image:
+      src: ../assets/wago_5pin.png
+      width: 115
+
+  Step-Down 12V to 5V:
+    type: LM2596S Buck
+    subtype: 12V to 5.0V
+    pinlabels: [IN+, IN-, OUT+, OUT-]
+    image:
+      src: ../assets/lm2596s.png
+      width: 145
+    notes: Adjust to 5.0V with multimeter BEFORE connecting ESP32
+
+  ESP32 Power:
+    type: ESP32 DevKit V1
+    subtype: Type-C (5V in)
+    pinlabels: [VIN 5V, GND]
+    image:
+      src: ../assets/esp32_devkit.png
+      width: 145
+    notes: Do not plug USB-C while 12V PSU is powered
+
+  To LEDs Sheet:
+    type: Cross-sheet link
+    subtype: Continues on leds
+    pinlabels:
+      - Warm MOSFET VIN+
+      - LED Strip 1 +V
+      - LED Strip 2 +V
+      - Cool MOSFET VIN+
+      - Warm MOSFET VIN-
+      - Cool MOSFET VIN-
+
+cables:
+  Mains 230V Input:
+    category: bundle
+    gauge: 1.5 mm2
+    wirecount: 3
+    colors: [BN, BU, GNYE]
+    wirelabels: [L, N, PE]
+    notes: 230V AC via wall switch (Phase 1)
+
+  PSU 12V Output:
+    category: bundle
+    gauge: 0.75 mm2
+    wirecount: 3
+    colors: [RD, RD, BK]
+
+  Buck 12V Input:
+    category: bundle
+    gauge: 0.5 mm2
+    wirecount: 2
+    colors: [RD, BK]
+
+  Power To LEDs Sheet:
+    category: bundle
+    gauge: 0.5 mm2
+    wirecount: 5
+    colors: [RD, RD, RD, BK, BK]
+
+  ESP32 5V Supply:
+    category: bundle
+    gauge: 0.5 mm2
+    wirecount: 2
+    colors: [OG, BK]
+
+connections:
+  # 230V AC mains input
+  - - Mains 230V Input: [1, 2, 3]
+    - Power Supply 12V: [1, 2, 3]
+
+  # PSU 12V outputs to WAGO buses and direct Cool MOSFET VIN+ feed
+  - - Power Supply 12V: 4
+    - PSU 12V Output: 1
+    - WAGO 12V Bus: 1
+  - - Power Supply 12V: 5
+    - PSU 12V Output: 2
+    - To LEDs Sheet: 4
+  - - Power Supply 12V: 6
+    - PSU 12V Output: 3
+    - WAGO GND Bus: 1
+
+  # 12V and GND to LM2596S buck converter
+  - - WAGO 12V Bus: 2
+    - Buck 12V Input: 1
+    - Step-Down 12V to 5V: 1
+  - - WAGO GND Bus: 2
+    - Buck 12V Input: 2
+    - Step-Down 12V to 5V: 2
+
+  # 12V and GND feeds forwarded to Sheet 2 (leds)
+  - - WAGO 12V Bus: 3
+    - Power To LEDs Sheet: 1
+    - To LEDs Sheet: 1
+  - - WAGO 12V Bus: 4
+    - Power To LEDs Sheet: 2
+    - To LEDs Sheet: 2
+  - - WAGO 12V Bus: 5
+    - Power To LEDs Sheet: 3
+    - To LEDs Sheet: 3
+  - - WAGO GND Bus: 3
+    - Power To LEDs Sheet: 4
+    - To LEDs Sheet: 5
+  - - WAGO GND Bus: 4
+    - Power To LEDs Sheet: 5
+    - To LEDs Sheet: 6
+
+  # Regulated 5.0V to ESP32
+  - - Step-Down 12V to 5V: [3, 4]
+    - ESP32 5V Supply: [1, 2]
+    - ESP32 Power: [1, 2]

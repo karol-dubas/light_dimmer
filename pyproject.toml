@@ -1,0 +1,10 @@
+[project]
+name = "light-dimmer"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = [
+    "wireviz",
+]
+
+[tool.uv]
+package = false

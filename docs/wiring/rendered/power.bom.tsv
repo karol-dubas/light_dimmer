@@ -1,0 +1,15 @@
+Id	Description	Qty	Unit	Designators
+1	Connector, BTF-60-12, 12V DC / 5A (60W), 7 pins	1		Power Supply 12V
+2	Connector, Cross-sheet link, Continues on leds, 6 pins	1		To LEDs Sheet
+3	Connector, ESP32 DevKit V1, Type-C (5V in), 2 pins	1		ESP32 Power
+4	Connector, LM2596S Buck, 12V to 5.0V, 4 pins	1		Step-Down 12V to 5V
+5	Connector, WAGO 221-415, 5-pin (+12V), 5 pins, OG	1		WAGO 12V Bus
+6	Connector, WAGO 221-415, 5-pin (GND), 5 pins, BK	1		WAGO GND Bus
+7	Wire, 0.5 mm², BK	0	m	Buck 12V Input, ESP32 5V Supply, Power To LEDs Sheet
+8	Wire, 0.5 mm², OG	0	m	ESP32 5V Supply
+9	Wire, 0.5 mm², RD	0	m	Buck 12V Input, Power To LEDs Sheet
+10	Wire, 0.75 mm², BK	0	m	PSU 12V Output
+11	Wire, 0.75 mm², RD	0	m	PSU 12V Output
+12	Wire, 1.5 mm², BN	0	m	Mains 230V Input
+13	Wire, 1.5 mm², BU	0	m	Mains 230V Input
+14	Wire, 1.5 mm², GNYE	0	m	Mains 230V Input
