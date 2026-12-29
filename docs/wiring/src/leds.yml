@@ -33,7 +33,7 @@ connectors:
   ESP32 Control:
     type: ESP32 DevKit V1
     subtype: From power sheet
-    pinlabels: ["D25 (Warm)", "GND", "D26 (Cool)", "D32 (Phase 2 SW)"]
+    pinlabels: ["D23 (Warm)", "GND", "D22 (Cool)", "D32 (Phase 2 SW)"]
     image:
       src: ../assets/esp32_devkit.png
       width: 145

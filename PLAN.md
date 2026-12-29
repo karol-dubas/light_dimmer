@@ -11,24 +11,24 @@ Hardware specifications and wiring diagrams are in [README.md](README.md).
 
 ### PlatformIO Skeleton and PWM Test
 
-- [ ] Create PlatformIO project for ESP32 DevKit V1
-- [ ] Implement 2 PWM channels with gamma correction and total power limit
-- [ ] Verify smooth dimming and color temperature transitions
+- [x] Create PlatformIO project for ESP32 DevKit V1
+- [x] Implement 2 PWM channels with gamma correction and total power limit
+- [x] Verify smooth dimming and color temperature transitions
 
 ### Wi-Fi, Time, and Daily Schedule
 
-- [ ] Add Wi-Fi connection (credentials kept out of Git)
-- [ ] Add NTP time sync with configurable timezone
-- [ ] Add local sunrise/sunset calculation (seasonal adjustment)
-- [ ] Add schedule read/write in `JSON` on `LittleFS`
+- [x] Add Wi-Fi connection (credentials kept out of Git)
+- [x] Add NTP time sync with configurable timezone
+- [x] Add local sunrise/sunset calculation (seasonal adjustment)
+- [x] Add schedule read/write in `JSON` on `LittleFS`
 
 ### Web Interface and OTA
 
-- [ ] Build web page served from ESP32
-  - [ ] Brightness and color temperature chart
-  - [ ] Current time marker and seasonal preview (today, summer, winter)
-  - [ ] Visual schedule point editor (fixed time or sunrise/sunset offset)
-- [ ] Add browser-based firmware update form (`/update`)
+- [x] Build web page served from ESP32
+  - [x] Brightness and color temperature chart
+  - [x] Current time marker and seasonal preview (today, summer, winter)
+  - [x] Visual schedule point editor (fixed time or sunrise/sunset offset)
+- [x] Add browser-based firmware update form (`/update`)
 
 ### Installation
 
