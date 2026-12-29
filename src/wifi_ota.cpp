@@ -202,16 +202,27 @@ void handleApiManual() {
 
 void handleUpdateForm() {
   const char* html =
-      "<!DOCTYPE html><html><head><meta charset='utf-8'>"
+      "<!DOCTYPE html><html lang='pl'><head><meta charset='utf-8'>"
       "<meta name='viewport' content='width=device-width,initial-scale=1'>"
       "<title>OTA Update</title></head>"
       "<body style='font-family:sans-serif;background:#0f1117;color:#eef1f6;max-width:480px;margin:2rem auto;padding:0 1rem;'>"
-      "<h2>Aktualizacja oprogramowania</h2>"
+      "<h2 id='uTitle'>Aktualizacja oprogramowania</h2>"
       "<form method='POST' action='/update' enctype='multipart/form-data'>"
       "<input type='file' name='firmware' accept='.bin' required><br><br>"
-      "<button type='submit' style='padding:8px 14px;'>Wgraj firmware (.bin)</button>"
+      "<button id='uBtn' type='submit' style='padding:8px 14px;'>Wgraj firmware (.bin)</button>"
       "</form>"
-      "<p><a href='/' style='color:#38bdf8;'>Powrót do panelu</a></p>"
+      "<p><a id='uBack' href='/' style='color:#38bdf8;'>Powrót do panelu</a></p>"
+      "<script>"
+      "(function(){"
+      "var l='pl';"
+      "try{var q=new URLSearchParams(location.search).get('lang');if(q==='en'||q==='pl')l=q;"
+      "else{var s=localStorage.getItem('ld_lang');if(s==='en'||s==='pl')l=s;}}catch(e){}"
+      "if(l==='en'){document.documentElement.lang='en';"
+      "document.getElementById('uTitle').textContent='Firmware Update';"
+      "document.getElementById('uBtn').textContent='Upload firmware (.bin)';"
+      "document.getElementById('uBack').textContent='Back to panel';}"
+      "})();"
+      "</script>"
       "</body></html>";
   server.send(200, "text/html; charset=utf-8", html);
 }

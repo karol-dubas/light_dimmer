@@ -1,6 +1,8 @@
 # light_dimmer
 
-Standalone ESP32 controller for a 12 V CCT LED strip with a daily brightness and color temperature schedule configured via a local web UI.
+Standalone ESP32 controller for a 12 V CCT LED strip with a daily brightness and color temperature schedule configured via a local web UI (WiFi).
+
+![Web UI preview (live status and 24h schedule chart)](docs/ui/web_ui.png)
 
 ## Hardware and Assumptions
 

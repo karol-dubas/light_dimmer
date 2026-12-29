@@ -52,6 +52,25 @@ static const char kIndexHtml[] PROGMEM = R"rawliteral(<!DOCTYPE html>
       border-radius: 8px; border: 1px solid var(--border); background: var(--card-2);
     }
     a.nav-link:hover { border-color: var(--cool); }
+    .lang-switch {
+      display: inline-flex; align-items: center; gap: 2px;
+      padding: 2px; border-radius: 8px;
+      background: var(--card-2); border: 1px solid var(--border);
+    }
+    .lang-btn {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 3px 7px; border: 1px solid transparent; border-radius: 6px;
+      background: transparent; color: var(--muted); font-size: 12px; font-weight: 500;
+      line-height: 1; cursor: pointer;
+    }
+    .lang-btn:hover { color: var(--text); border-color: transparent; background: rgba(255,255,255,0.05); }
+    .lang-btn.active {
+      background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600;
+    }
+    .flag-ico {
+      width: 18px; height: 12px; border-radius: 2px; display: block; flex-shrink: 0;
+      box-shadow: 0 0 0 1px rgba(255,255,255,0.18);
+    }
     .card {
       background: var(--card); border: 1px solid var(--border); border-radius: 12px;
       padding: 14px; display: flex; flex-direction: column; gap: 12px;
@@ -212,42 +231,61 @@ static const char kIndexHtml[] PROGMEM = R"rawliteral(<!DOCTYPE html>
   <header>
     <div class="brand">
       <h1>light_dimmer</h1>
-      <span id="timeBadge" class="badge warn">Oczekiwanie na NTP...</span>
+      <span id="timeBadge" class="badge warn" data-i18n="ntpWaiting">Oczekiwanie na NTP...</span>
     </div>
     <div class="meta">
       <span id="rssiBadge" class="badge">Wi-Fi: -- dBm</span>
-      <a class="nav-link" href="/update">Aktualizacja (/update)</a>
+      <a id="navUpdate" class="nav-link" href="/update" data-i18n="navUpdate">Aktualizacja (/update)</a>
+      <div class="lang-switch" role="group" aria-label="Language">
+        <button id="langPl" type="button" class="lang-btn active" onclick="setLang('pl')" title="Polski">
+          <svg class="flag-ico" viewBox="0 0 18 12" aria-hidden="true">
+            <rect width="18" height="6" fill="#fff"/>
+            <rect y="6" width="18" height="6" fill="#dc143c"/>
+          </svg>
+          <span>PL</span>
+        </button>
+        <button id="langEn" type="button" class="lang-btn" onclick="setLang('en')" title="English">
+          <svg class="flag-ico" viewBox="0 0 18 12" aria-hidden="true">
+            <rect width="18" height="12" fill="#012169"/>
+            <path d="M0 0 L18 12 M18 0 L0 12" stroke="#fff" stroke-width="2.4"/>
+            <path d="M0 0 L18 12 M18 0 L0 12" stroke="#c8102e" stroke-width="1.2"/>
+            <path d="M9 0 V12 M0 6 H18" stroke="#fff" stroke-width="3.6"/>
+            <path d="M9 0 V12 M0 6 H18" stroke="#c8102e" stroke-width="2.0"/>
+          </svg>
+          <span>EN</span>
+        </button>
+      </div>
     </div>
   </header>
 
   <section class="card">
     <div class="card-head">
-      <h2>Stan na żywo i tryb pracy</h2>
+      <h2 data-i18n="liveTitle">Stan na żywo i tryb pracy</h2>
       <div class="btn-group">
-        <button id="btnAuto" class="active" onclick="setMode(false)">Harmonogram (auto)</button>
-        <button id="btnManual" onclick="setMode(true)">Tryb ręczny (test / pomiary)</button>
+        <button id="btnAuto" class="active" onclick="setMode(false)" data-i18n="btnAuto">Harmonogram (auto)</button>
+        <button id="btnManual" onclick="setMode(true)" data-i18n="btnManual">Tryb ręczny (test / pomiary)</button>
       </div>
     </div>
 
     <div class="metrics">
       <div class="metric">
-        <div class="lbl">Jasność</div>
+        <div class="lbl" data-i18n="lblBrightness">Jasność</div>
         <div id="mBri" class="val cool">--%</div>
       </div>
       <div class="metric">
-        <div class="lbl">Barwa</div>
+        <div class="lbl" data-i18n="lblColor">Barwa</div>
         <div id="mKel" class="val warm">---- K</div>
       </div>
       <div class="metric">
-        <div class="lbl">Ciepły PWM (D23)</div>
+        <div class="lbl" data-i18n="lblWarmPwm">Ciepły PWM (D23)</div>
         <div id="mWarm" class="val warm">--%</div>
       </div>
       <div class="metric">
-        <div class="lbl">Zimny PWM (D22)</div>
+        <div class="lbl" data-i18n="lblCoolPwm">Zimny PWM (D22)</div>
         <div id="mCool" class="val cool">--%</div>
       </div>
       <div class="metric">
-        <div class="lbl">Wschód / Zachód dziś</div>
+        <div class="lbl" data-i18n="lblSunToday">Wschód / Zachód dziś</div>
         <div id="mSun" class="val" style="font-size:15px;">--:-- / --:--</div>
       </div>
     </div>
@@ -255,14 +293,14 @@ static const char kIndexHtml[] PROGMEM = R"rawliteral(<!DOCTYPE html>
     <div id="manualPanel" class="hidden">
       <div class="slider-row">
         <div class="slider-top">
-          <span>Jasność</span>
+          <span data-i18n="lblBrightness">Jasność</span>
           <b id="lblBri">50%</b>
         </div>
         <input id="brightnessRange" type="range" min="0" max="100" step="1" value="50" />
       </div>
       <div class="slider-row">
         <div class="slider-top">
-          <span>Temperatura barwowa</span>
+          <span data-i18n="lblColorTemp">Temperatura barwowa</span>
           <b id="lblKel">4500 K</b>
         </div>
         <input id="kelvinRange" type="range" min="2700" max="6000" step="10" value="4500" />
@@ -272,7 +310,7 @@ static const char kIndexHtml[] PROGMEM = R"rawliteral(<!DOCTYPE html>
         <button id="presetMid" class="sm" onclick="applyPreset(100, Math.round((config.warmK + config.coolK) / 2))">50/50 (4350 K)</button>
         <button id="presetCool" class="sm" onclick="applyPreset(100, config.coolK)">100% Zimny (6000 K)</button>
         <button id="presetNight" class="sm" onclick="applyPreset(10, config.warmK)">Noc 10% (2700 K)</button>
-        <button class="sm danger" onclick="applyPreset(0, config.warmK)">Wyłącz</button>
+        <button class="sm danger" onclick="applyPreset(0, config.warmK)" data-i18n="btnOff">Wyłącz</button>
       </div>
     </div>
   </section>
@@ -280,14 +318,14 @@ static const char kIndexHtml[] PROGMEM = R"rawliteral(<!DOCTYPE html>
   <section class="card">
     <div class="card-head">
       <div>
-        <h2>Wykres dobowy (24h)</h2>
-        <p class="card-sub">Jeden wspólny harmonogram na cały rok - przyciski zmieniają tylko podgląd daty.</p>
+        <h2 data-i18n="chartTitle">Wykres dobowy (24h)</h2>
+        <p class="card-sub" data-i18n="chartSub">Jeden wspólny harmonogram na cały rok - przyciski zmieniają tylko podgląd daty.</p>
       </div>
       <div class="btn-group">
-        <span class="group-lbl">Podgląd:</span>
-        <button id="seasonToday" class="sm active" onclick="setSeason('today')">Dziś</button>
-        <button id="seasonSummer" class="sm" onclick="setSeason('summer')">Lato (21.06)</button>
-        <button id="seasonWinter" class="sm" onclick="setSeason('winter')">Zima (21.12)</button>
+        <span class="group-lbl" data-i18n="previewLbl">Podgląd:</span>
+        <button id="seasonToday" class="sm active" onclick="setSeason('today')" data-i18n="seasonToday">Dziś</button>
+        <button id="seasonSummer" class="sm" onclick="setSeason('summer')" data-i18n="seasonSummer">Lato (21.06)</button>
+        <button id="seasonWinter" class="sm" onclick="setSeason('winter')" data-i18n="seasonWinter">Zima (21.12)</button>
       </div>
     </div>
 
@@ -296,21 +334,21 @@ static const char kIndexHtml[] PROGMEM = R"rawliteral(<!DOCTYPE html>
     </div>
 
     <div class="legend">
-      <span><i class="dot" style="background:var(--cool);"></i>Jasność (%)</span>
-      <span><i class="dot" style="background:var(--warm);"></i>Barwa (K)</span>
-      <span><i class="dot" style="background:#a78bfa;"></i>Wschód / zachód</span>
-      <span id="legendNow"><i class="dot" style="background:var(--ok);"></i>Teraz</span>
+      <span><i class="dot" style="background:var(--cool);"></i><span data-i18n="legBri">Jasność (%)</span></span>
+      <span><i class="dot" style="background:var(--warm);"></i><span data-i18n="legKel">Barwa (K)</span></span>
+      <span><i class="dot" style="background:#a78bfa;"></i><span data-i18n="legSun">Wschód / zachód</span></span>
+      <span id="legendNow"><i class="dot" style="background:var(--ok);"></i><span data-i18n="legNow">Teraz</span></span>
     </div>
   </section>
 
   <section class="card">
     <div class="card-head">
-      <h2>Punkty harmonogramu</h2>
+      <h2 data-i18n="pointsTitle">Punkty harmonogramu</h2>
       <div class="btn-group">
-        <button class="sm" onclick="addPoint()">+ Dodaj punkt</button>
-        <button class="sm" onclick="sortPointsByTime()">Sortuj wg czasu</button>
-        <button class="sm primary" onclick="saveConfig()">Zapisz w Flash</button>
-        <button class="sm danger" onclick="restoreDefault()">Przywróć domyślny</button>
+        <button class="sm" onclick="addPoint()" data-i18n="btnAddPt">+ Dodaj punkt</button>
+        <button class="sm" onclick="sortPointsByTime()" data-i18n="btnSortPt">Sortuj wg czasu</button>
+        <button class="sm primary" onclick="saveConfig()" data-i18n="btnSaveFlash">Zapisz w Flash</button>
+        <button class="sm danger" onclick="restoreDefault()" data-i18n="btnResetDef">Przywróć domyślny</button>
       </div>
     </div>
 
@@ -318,11 +356,11 @@ static const char kIndexHtml[] PROGMEM = R"rawliteral(<!DOCTYPE html>
       <table>
         <thead>
           <tr>
-            <th>Kotwica</th>
-            <th>Godzina / przesunięcie (min)</th>
+            <th data-i18n="thAnchor">Kotwica</th>
+            <th data-i18n="thTimeOffset">Godzina / przesunięcie (min)</th>
             <th id="thBrightness">Jasność (60-100%)</th>
             <th id="thKelvin">Barwa (2700-6000 K)</th>
-            <th>Wynik</th>
+            <th data-i18n="thResolved">Wynik</th>
             <th></th>
           </tr>
         </thead>
@@ -334,35 +372,35 @@ static const char kIndexHtml[] PROGMEM = R"rawliteral(<!DOCTYPE html>
   <section class="card">
     <div class="card-head">
       <div>
-        <h2>Ustawienia lokalizacji i paska</h2>
-        <p class="card-sub">Barwy Min/Max K to fizyczna kalibracja diod paska (100% ciepły / 100% zimny). Docelową barwę dnia (np. 4500 K) ustaw w tabeli punktów wyżej.</p>
+        <h2 data-i18n="settingsTitle">Ustawienia lokalizacji i paska</h2>
+        <p class="card-sub" data-i18n="settingsSub">Barwy Min/Max K to fizyczna kalibracja diod paska (100% ciepły / 100% zimny). Docelową barwę dnia (np. 4500 K) ustaw w tabeli punktów wyżej.</p>
       </div>
-      <button class="sm primary" onclick="saveSettings()">Zapisz ustawienia</button>
+      <button class="sm primary" onclick="saveSettings()" data-i18n="btnSaveSettings">Zapisz ustawienia</button>
     </div>
 
     <div class="settings-grid">
-      <label class="field">Szerokość geograficzna (lat)
+      <label class="field"><span data-i18n="fLat">Szerokość geograficzna (lat)</span>
         <input id="sLat" type="number" step="0.0001" min="-89" max="89" />
       </label>
-      <label class="field">Długość geograficzna (lon)
+      <label class="field"><span data-i18n="fLon">Długość geograficzna (lon)</span>
         <input id="sLon" type="number" step="0.0001" min="-180" max="180" />
       </label>
-      <label class="field">Strefa czasowa (POSIX TZ)
+      <label class="field"><span data-i18n="fTz">Strefa czasowa (POSIX TZ)</span>
         <input id="sTz" type="text" />
       </label>
-      <label class="field">Limit mocy (%)
+      <label class="field"><span data-i18n="fMaxPwr">Limit mocy (%)</span>
         <input id="sMaxPwr" type="number" step="1" min="10" max="100" />
       </label>
-      <label class="field">Ciepłe diody paska (100% ciepły, K)
+      <label class="field"><span data-i18n="fWarmK">Ciepłe diody paska (100% ciepły, K)</span>
         <input id="sWarmK" type="number" step="10" min="1800" max="5000" />
       </label>
-      <label class="field">Zimne diody paska (100% zimny, K)
+      <label class="field"><span data-i18n="fCoolK">Zimne diody paska (100% zimny, K)</span>
         <input id="sCoolK" type="number" step="10" min="2000" max="9000" />
       </label>
-      <label class="field">Min jasność harmonogramu (%)
+      <label class="field"><span data-i18n="fMinBri">Min jasność harmonogramu (%)</span>
         <input id="sMinBri" type="number" step="1" min="0" max="99" />
       </label>
-      <label class="field">Max jasność harmonogramu (%)
+      <label class="field"><span data-i18n="fMaxBri">Max jasność harmonogramu (%)</span>
         <input id="sMaxBri" type="number" step="1" min="1" max="100" />
       </label>
     </div>
@@ -372,6 +410,190 @@ static const char kIndexHtml[] PROGMEM = R"rawliteral(<!DOCTYPE html>
 <div id="toast"></div>
 
 <script>
+  const I18N = {
+    pl: {
+      ntpWaiting: 'Oczekiwanie na NTP...',
+      disconnected: 'Brak połączenia',
+      navUpdate: 'Aktualizacja (/update)',
+      liveTitle: 'Stan na żywo i tryb pracy',
+      btnAuto: 'Harmonogram (auto)',
+      btnManual: 'Tryb ręczny (test / pomiary)',
+      lblBrightness: 'Jasność',
+      lblColor: 'Barwa',
+      lblWarmPwm: 'Ciepły PWM (D23)',
+      lblCoolPwm: 'Zimny PWM (D22)',
+      lblSunToday: 'Wschód / Zachód dziś',
+      lblColorTemp: 'Temperatura barwowa',
+      presetWarm: '100% Ciepły',
+      presetCool: '100% Zimny',
+      presetNight: 'Noc 10%',
+      btnOff: 'Wyłącz',
+      chartTitle: 'Wykres dobowy (24h)',
+      chartSub: 'Jeden wspólny harmonogram na cały rok - przyciski zmieniają tylko podgląd daty.',
+      previewLbl: 'Podgląd:',
+      seasonToday: 'Dziś',
+      seasonSummer: 'Lato (21.06)',
+      seasonWinter: 'Zima (21.12)',
+      legBri: 'Jasność (%)',
+      legKel: 'Barwa (K)',
+      legSun: 'Wschód / zachód',
+      legNow: 'Teraz',
+      canvasSunrise: 'Wschód',
+      canvasSunset: 'Zachód',
+      canvasNow: 'Teraz',
+      pointsTitle: 'Punkty harmonogramu',
+      btnAddPt: '+ Dodaj punkt',
+      btnSortPt: 'Sortuj wg czasu',
+      btnSaveFlash: 'Zapisz w Flash',
+      btnResetDef: 'Przywróć domyślny',
+      thAnchor: 'Kotwica',
+      thTimeOffset: 'Godzina / przesunięcie (min)',
+      dlTimeOffset: 'Godzina / offset',
+      thResolved: 'Wynik',
+      optFixed: 'Stała godzina',
+      optSunrise: 'Wschód słońca',
+      optSunset: 'Zachód słońca',
+      titleBriMin: 'Minimum harmonogramu',
+      titleBriMax: 'Maksimum harmonogramu',
+      titleKelMin: 'Minimum paska',
+      titleKelMax: 'Maksimum paska',
+      titleMoveUp: 'Przesuń wyżej',
+      titleMoveDown: 'Przesuń niżej',
+      titleRemove: 'Usuń',
+      settingsTitle: 'Ustawienia lokalizacji i paska',
+      settingsSub: 'Barwy Min/Max K to fizyczna kalibracja diod paska (100% ciepły / 100% zimny). Docelową barwę dnia (np. 4500 K) ustaw w tabeli punktów wyżej.',
+      btnSaveSettings: 'Zapisz ustawienia',
+      fLat: 'Szerokość geograficzna (lat)',
+      fLon: 'Długość geograficzna (lon)',
+      fTz: 'Strefa czasowa (POSIX TZ)',
+      fMaxPwr: 'Limit mocy (%)',
+      fWarmK: 'Ciepłe diody paska (100% ciepły, K)',
+      fCoolK: 'Zimne diody paska (100% zimny, K)',
+      fMinBri: 'Min jasność harmonogramu (%)',
+      fMaxBri: 'Max jasność harmonogramu (%)',
+      toastSorted: 'Posortowano punkty według czasu - kliknij Zapisz w Flash',
+      toastMaxPts: 'Maksymalnie 16 punktów',
+      toastMinPts: 'Zostaw co najmniej 1 punkt',
+      toastRestored: 'Przywrócono domyślny harmonogram - kliknij Zapisz w Flash',
+      toastSaved: 'Zapisano harmonogram w pamięci Flash',
+      toastErr: 'Błąd: ',
+      toastSaveErr: 'Błąd zapisu: '
+    },
+    en: {
+      ntpWaiting: 'Waiting for NTP...',
+      disconnected: 'Disconnected',
+      navUpdate: 'Firmware (/update)',
+      liveTitle: 'Live status & mode',
+      btnAuto: 'Schedule (auto)',
+      btnManual: 'Manual mode (test)',
+      lblBrightness: 'Brightness',
+      lblColor: 'Color temp',
+      lblWarmPwm: 'Warm PWM (D23)',
+      lblCoolPwm: 'Cool PWM (D22)',
+      lblSunToday: 'Sunrise / Sunset today',
+      lblColorTemp: 'Color temperature',
+      presetWarm: '100% Warm',
+      presetCool: '100% Cool',
+      presetNight: 'Night 10%',
+      btnOff: 'Turn off',
+      chartTitle: 'Daily schedule (24h)',
+      chartSub: 'One shared schedule for the whole year - buttons only switch the date preview.',
+      previewLbl: 'Preview:',
+      seasonToday: 'Today',
+      seasonSummer: 'Summer (Jun 21)',
+      seasonWinter: 'Winter (Dec 21)',
+      legBri: 'Brightness (%)',
+      legKel: 'Color temp (K)',
+      legSun: 'Sunrise / sunset',
+      legNow: 'Now',
+      canvasSunrise: 'Sunrise',
+      canvasSunset: 'Sunset',
+      canvasNow: 'Now',
+      pointsTitle: 'Schedule points',
+      btnAddPt: '+ Add point',
+      btnSortPt: 'Sort by time',
+      btnSaveFlash: 'Save to Flash',
+      btnResetDef: 'Reset defaults',
+      thAnchor: 'Anchor',
+      thTimeOffset: 'Time / offset (min)',
+      dlTimeOffset: 'Time / offset',
+      thResolved: 'Resolved',
+      optFixed: 'Fixed time',
+      optSunrise: 'Sunrise',
+      optSunset: 'Sunset',
+      titleBriMin: 'Schedule minimum',
+      titleBriMax: 'Schedule maximum',
+      titleKelMin: 'Strip minimum',
+      titleKelMax: 'Strip maximum',
+      titleMoveUp: 'Move up',
+      titleMoveDown: 'Move down',
+      titleRemove: 'Remove',
+      settingsTitle: 'Location & LED strip settings',
+      settingsSub: 'Min/Max K sets the physical LED strip calibration (100% warm / 100% cool). Set target daytime color temp (e.g. 4500 K) in the schedule table above.',
+      btnSaveSettings: 'Save settings',
+      fLat: 'Latitude (lat)',
+      fLon: 'Longitude (lon)',
+      fTz: 'Timezone (POSIX TZ)',
+      fMaxPwr: 'Power limit (%)',
+      fWarmK: 'Warm LEDs (100% warm, K)',
+      fCoolK: 'Cool LEDs (100% cool, K)',
+      fMinBri: 'Min schedule brightness (%)',
+      fMaxBri: 'Max schedule brightness (%)',
+      toastSorted: 'Points sorted by time - click Save to Flash',
+      toastMaxPts: 'Maximum 16 points',
+      toastMinPts: 'Keep at least 1 point',
+      toastRestored: 'Default schedule restored - click Save to Flash',
+      toastSaved: 'Schedule saved to Flash',
+      toastErr: 'Error: ',
+      toastSaveErr: 'Save error: '
+    }
+  };
+
+  function detectInitialLang() {
+    try {
+      const q = new URLSearchParams(window.location.search).get('lang');
+      if (q === 'pl' || q === 'en') return q;
+    } catch (_) {}
+    try {
+      const saved = localStorage.getItem('ld_lang');
+      if (saved === 'pl' || saved === 'en') return saved;
+    } catch (_) {}
+    return 'pl';
+  }
+
+  let currentLang = detectInitialLang();
+  function t(key) {
+    return (I18N[currentLang] && I18N[currentLang][key]) || I18N.pl[key] || key;
+  }
+
+  function applyLanguage(lang, rerender = true) {
+    currentLang = (lang === 'en') ? 'en' : 'pl';
+    document.documentElement.lang = currentLang;
+    const btnPl = document.getElementById('langPl');
+    const btnEn = document.getElementById('langEn');
+    if (btnPl) btnPl.classList.toggle('active', currentLang === 'pl');
+    if (btnEn) btnEn.classList.toggle('active', currentLang === 'en');
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      const key = el.getAttribute('data-i18n');
+      if (key) el.textContent = t(key);
+    });
+    const tb = document.getElementById('timeBadge');
+    if (tb && !statusData.timeSynced) {
+      tb.textContent = t('ntpWaiting');
+    }
+    if (rerender) {
+      syncSettingsUI();
+      renderPoints();
+      drawChart();
+    }
+  }
+
+  function setLang(lang) {
+    const valid = (lang === 'en') ? 'en' : 'pl';
+    try { localStorage.setItem('ld_lang', valid); } catch (_) {}
+    applyLanguage(valid, true);
+  }
+
   let config = {
     lat: 50.0647,
     lon: 19.9450,
@@ -510,19 +732,19 @@ static const char kIndexHtml[] PROGMEM = R"rawliteral(<!DOCTYPE html>
     document.getElementById('lblKel').textContent = Math.round(kRange.value) + ' K';
 
     const thBri = document.getElementById('thBrightness');
-    if (thBri) thBri.textContent = `Jasność (${config.minBrightness}-${config.maxBrightness}%)`;
+    if (thBri) thBri.textContent = `${t('lblBrightness')} (${config.minBrightness}-${config.maxBrightness}%)`;
     const thKel = document.getElementById('thKelvin');
-    if (thKel) thKel.textContent = `Barwa (${config.warmK}-${config.coolK} K)`;
+    if (thKel) thKel.textContent = `${t('lblColor')} (${config.warmK}-${config.coolK} K)`;
 
     const midK = Math.round((config.warmK + config.coolK) / 2);
     const pWarm = document.getElementById('presetWarm');
     const pMid = document.getElementById('presetMid');
     const pCool = document.getElementById('presetCool');
     const pNight = document.getElementById('presetNight');
-    if (pWarm) pWarm.textContent = `100% Ciepły (${config.warmK} K)`;
+    if (pWarm) pWarm.textContent = `${t('presetWarm')} (${config.warmK} K)`;
     if (pMid) pMid.textContent = `50/50 (${midK} K)`;
-    if (pCool) pCool.textContent = `100% Zimny (${config.coolK} K)`;
-    if (pNight) pNight.textContent = `Noc 10% (${config.warmK} K)`;
+    if (pCool) pCool.textContent = `${t('presetCool')} (${config.coolK} K)`;
+    if (pNight) pNight.textContent = `${t('presetNight')} (${config.warmK} K)`;
   }
 
   function renderPoints() {
@@ -535,9 +757,9 @@ static const char kIndexHtml[] PROGMEM = R"rawliteral(<!DOCTYPE html>
       if (idx === selectedIdx) tr.className = 'selected-row';
 
       const anchorSel = `<select id="pt-anchor-${idx}" name="pt-anchor-${idx}" onchange="updateAnchor(${idx}, this.value)">
-        <option value="fixed" ${pt.anchor === 'fixed' ? 'selected' : ''}>Stała godzina</option>
-        <option value="sunrise" ${pt.anchor === 'sunrise' ? 'selected' : ''}>Wschód słońca</option>
-        <option value="sunset" ${pt.anchor === 'sunset' ? 'selected' : ''}>Zachód słońca</option>
+        <option value="fixed" ${pt.anchor === 'fixed' ? 'selected' : ''}>${t('optFixed')}</option>
+        <option value="sunrise" ${pt.anchor === 'sunrise' ? 'selected' : ''}>${t('optSunrise')}</option>
+        <option value="sunset" ${pt.anchor === 'sunset' ? 'selected' : ''}>${t('optSunset')}</option>
       </select>`;
 
       const offsetCtrl = pt.anchor === 'fixed'
@@ -552,28 +774,28 @@ static const char kIndexHtml[] PROGMEM = R"rawliteral(<!DOCTYPE html>
       const isMax = Number(pt.kelvin) === Number(config.coolK);
 
       tr.innerHTML = `
-        <td data-label="Kotwica" class="cell-anchor">${anchorSel}</td>
-        <td data-label="Godzina / offset" class="cell-offset">${offsetCtrl}</td>
-        <td data-label="Jasność (${config.minBrightness}-${config.maxBrightness}%)" class="cell-bri">
+        <td data-label="${t('thAnchor')}" class="cell-anchor">${anchorSel}</td>
+        <td data-label="${t('dlTimeOffset')}" class="cell-offset">${offsetCtrl}</td>
+        <td data-label="${t('lblBrightness')} (${config.minBrightness}-${config.maxBrightness}%)" class="cell-bri">
           <div class="kel-ctrl">
             <input id="pt-bri-${idx}" name="pt-bri-${idx}" type="number" min="${config.minBrightness}" max="${config.maxBrightness}" step="1" value="${pt.brightness}" onchange="updatePointBrightness(${idx}, this.value)" />
-            <button type="button" class="xs ${isBriMin ? 'active-cool' : ''}" onclick="setPointBrightness(${idx}, config.minBrightness)" title="Minimum harmonogramu (${config.minBrightness}%)">Min</button>
-            <button type="button" class="xs ${isBriMax ? 'active-cool' : ''}" onclick="setPointBrightness(${idx}, config.maxBrightness)" title="Maksimum harmonogramu (${config.maxBrightness}%)">Max</button>
+            <button type="button" class="xs ${isBriMin ? 'active-cool' : ''}" onclick="setPointBrightness(${idx}, config.minBrightness)" title="${t('titleBriMin')} (${config.minBrightness}%)">Min</button>
+            <button type="button" class="xs ${isBriMax ? 'active-cool' : ''}" onclick="setPointBrightness(${idx}, config.maxBrightness)" title="${t('titleBriMax')} (${config.maxBrightness}%)">Max</button>
           </div>
         </td>
-        <td data-label="Barwa (${config.warmK}-${config.coolK} K)" class="cell-kel">
+        <td data-label="${t('lblColor')} (${config.warmK}-${config.coolK} K)" class="cell-kel">
           <div class="kel-ctrl">
             <input id="pt-kel-${idx}" name="pt-kel-${idx}" type="number" min="${config.warmK}" max="${config.coolK}" step="10" value="${pt.kelvin}" onchange="updateField(${idx}, 'kelvin', clamp(parseInt(this.value,10)||config.warmK, config.warmK, config.coolK))" />
-            <button type="button" class="xs ${isMin ? 'active-warm' : ''}" onclick="setPointKelvin(${idx}, config.warmK)" title="Minimum paska (${config.warmK} K)">Min</button>
-            <button type="button" class="xs ${isMax ? 'active-cool' : ''}" onclick="setPointKelvin(${idx}, config.coolK)" title="Maksimum paska (${config.coolK} K)">Max</button>
+            <button type="button" class="xs ${isMin ? 'active-warm' : ''}" onclick="setPointKelvin(${idx}, config.warmK)" title="${t('titleKelMin')} (${config.warmK} K)">Min</button>
+            <button type="button" class="xs ${isMax ? 'active-cool' : ''}" onclick="setPointKelvin(${idx}, config.coolK)" title="${t('titleKelMax')} (${config.coolK} K)">Max</button>
           </div>
         </td>
-        <td data-label="Wynik" class="res-cell">${fmtMin(resMin)}</td>
+        <td data-label="${t('thResolved')}" class="res-cell">${fmtMin(resMin)}</td>
         <td class="cell-actions">
           <div class="row-actions">
-            <button type="button" class="xs" onclick="movePoint(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} title="Przesuń wyżej">&uarr;</button>
-            <button type="button" class="xs" onclick="movePoint(${idx}, 1)" ${idx === config.points.length - 1 ? 'disabled' : ''} title="Przesuń niżej">&darr;</button>
-            <button type="button" class="xs danger" onclick="removePoint(${idx})" title="Usuń">&times;</button>
+            <button type="button" class="xs" onclick="movePoint(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} title="${t('titleMoveUp')}">&uarr;</button>
+            <button type="button" class="xs" onclick="movePoint(${idx}, 1)" ${idx === config.points.length - 1 ? 'disabled' : ''} title="${t('titleMoveDown')}">&darr;</button>
+            <button type="button" class="xs danger" onclick="removePoint(${idx})" title="${t('titleRemove')}">&times;</button>
           </div>
         </td>
       `;
@@ -645,12 +867,12 @@ static const char kIndexHtml[] PROGMEM = R"rawliteral(<!DOCTYPE html>
     selectedIdx = selObj ? config.points.indexOf(selObj) : -1;
     renderPoints();
     drawChart();
-    showToast('Posortowano punkty według czasu - kliknij Zapisz w Flash', 'ok');
+    showToast(t('toastSorted'), 'ok');
   }
 
   function addPoint() {
     if (config.points.length >= 16) {
-      showToast('Maksymalnie 16 punktów', 'err');
+      showToast(t('toastMaxPts'), 'err');
       return;
     }
     config.points.push({
@@ -666,7 +888,7 @@ static const char kIndexHtml[] PROGMEM = R"rawliteral(<!DOCTYPE html>
 
   function removePoint(idx) {
     if (config.points.length <= 1) {
-      showToast('Zostaw co najmniej 1 punkt', 'err');
+      showToast(t('toastMinPts'), 'err');
       return;
     }
     config.points.splice(idx, 1);
@@ -691,7 +913,7 @@ static const char kIndexHtml[] PROGMEM = R"rawliteral(<!DOCTYPE html>
     selectedIdx = -1;
     renderPoints();
     drawChart();
-    showToast('Przywrócono domyślny harmonogram - kliknij Zapisz w Flash', 'ok');
+    showToast(t('toastRestored'), 'ok');
   }
 
   function drawChart() {
@@ -745,8 +967,8 @@ static const char kIndexHtml[] PROGMEM = R"rawliteral(<!DOCTYPE html>
     ctx.font = '11px system-ui, sans-serif';
     const srX = xOf(sol.sr);
     const ssX = xOf(sol.ss);
-    const srLbl = 'Wschód ' + fmtMin(sol.sr);
-    const ssLbl = 'Zachód ' + fmtMin(sol.ss);
+    const srLbl = t('canvasSunrise') + ' ' + fmtMin(sol.sr);
+    const ssLbl = t('canvasSunset') + ' ' + fmtMin(sol.ss);
     const srW = ctx.measureText(srLbl).width;
     const ssW = ctx.measureText(ssLbl).width;
     const srAlign = (srX - padL >= 82) ? 'right' : 'left';
@@ -819,7 +1041,7 @@ static const char kIndexHtml[] PROGMEM = R"rawliteral(<!DOCTYPE html>
       ctx.lineWidth = 2;
       ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, h - padB); ctx.stroke();
 
-      const lbl = 'Teraz';
+      const lbl = t('canvasNow');
       ctx.font = '600 10px system-ui, sans-serif';
       const tw = ctx.measureText(lbl).width;
       const pillW = tw + 10;
@@ -908,7 +1130,7 @@ static const char kIndexHtml[] PROGMEM = R"rawliteral(<!DOCTYPE html>
     }).then(r => {
       if (!r.ok) throw new Error('HTTP ' + r.status);
       return r.json();
-    }).then(() => fetchStatus()).catch(err => showToast('Błąd: ' + err.message, 'err'));
+    }).then(() => fetchStatus()).catch(err => showToast(t('toastErr') + err.message, 'err'));
   }
 
   function setMode(manual) {
@@ -977,9 +1199,9 @@ static const char kIndexHtml[] PROGMEM = R"rawliteral(<!DOCTYPE html>
         updateResolvedTimes();
       }
       drawChart();
-      showToast('Zapisano harmonogram w pamięci Flash', 'ok');
+      showToast(t('toastSaved'), 'ok');
     } catch (err) {
-      showToast('Błąd zapisu: ' + err.message, 'err');
+      showToast(t('toastSaveErr') + err.message, 'err');
     }
   }
 
@@ -1032,7 +1254,7 @@ static const char kIndexHtml[] PROGMEM = R"rawliteral(<!DOCTYPE html>
         tb.textContent = statusData.date + ' ' + statusData.localTime;
         tb.className = 'badge ok';
       } else {
-        tb.textContent = 'Oczekiwanie na NTP...';
+        tb.textContent = t('ntpWaiting');
         tb.className = 'badge warn';
       }
       document.getElementById('rssiBadge').textContent = 'Wi-Fi: ' + statusData.rssi + ' dBm';
@@ -1064,11 +1286,12 @@ static const char kIndexHtml[] PROGMEM = R"rawliteral(<!DOCTYPE html>
       }
       drawChart();
     } catch (_) {
-      document.getElementById('rssiBadge').textContent = 'Brak połączenia';
+      document.getElementById('rssiBadge').textContent = t('disconnected');
     }
   }
 
   window.addEventListener('resize', drawChart);
+  applyLanguage(currentLang, false);
   fetchConfig().then(fetchStatus);
   setInterval(fetchStatus, 1000);
 </script>
